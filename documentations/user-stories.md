@@ -89,6 +89,15 @@
 - The live preview section only appears when at least one field (Title, Content, or Link URL) is non-empty.
 - Unit/integration tests are added/updated to verify the preview block behavior.
 
+## US9: Enforce Authentication and Isolation on Notes
+**Status:** Not Started
+**Description:** As a user, I want my notes to be protected by authentication, so that only I can access or modify my own content, and my data is isolated from other users.
+
+**Acceptance Criteria:**
+- GET `/notes` filters notes by the authenticated user's email.
+- POST `/notes` assigns the authenticated user's email to the created note.
+- All requests require a valid JWT token in the Authorization header.
+
 ## US10: Enforce Authentication and Isolation on Resources
 **Status:** In Progress
 **Description:** As a user, I want my resources (Documents, Links, Notes) to be protected by authentication, so that only I can access or modify my own content, and my data is isolated from other users.

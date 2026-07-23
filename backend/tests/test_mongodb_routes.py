@@ -63,12 +63,12 @@ def test_verify_user():
 
 def test_create_and_get_note():
     # Create note
-    response = client.post("/notes", json={"email": "test@example.com", "name": "Test Note"})
+    response = client.post("/notes", json={"name": "Test Note"})
     assert response.status_code == 200
     assert response.json()["id"] == VALID_ID
     
     # Get notes
-    response = client.get("/notes?email=test@example.com")
+    response = client.get("/notes")
     assert response.status_code == 200
     assert response.json() == []
 
