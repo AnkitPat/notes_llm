@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from main import app
 from unittest.mock import MagicMock, patch, AsyncMock
+from routes.auth_deps import get_current_user
 
 # Valid 24-character hex string for ObjectId
 VALID_ID = "507f1f77bcf86cd799439011"
@@ -29,6 +30,8 @@ def mock_db():
     mock_db.resources.insert_one = AsyncMock(return_value=MagicMock(inserted_id=VALID_RES_ID))
     mock_db.resources.update_one = AsyncMock(return_value=MagicMock())
     mock_db.resources.find = MagicMock()
+    mock_db.resources.find_one = AsyncMock() # Added this
+    mock_db.resources.delete_one = AsyncMock() # Added this
     
     # Mocking the cursor's to_list method
     mock_cursor = MagicMock()
@@ -40,7 +43,11 @@ def mock_db():
     with patch("routes.users.db", mock_db), \
          patch("routes.notes.db", mock_db), \
          patch("routes.resources.db", mock_db):
+        
+        # Override authentication
+        app.dependency_overrides[get_current_user] = lambda: "test@example.com"
         yield mock_db
+        app.dependency_overrides.clear()
 
 client = TestClient(app)
 
