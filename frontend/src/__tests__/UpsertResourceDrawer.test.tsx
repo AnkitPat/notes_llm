@@ -1,7 +1,15 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { UpsertResourceDrawer } from '../components/UpsertResourceDrawer';
 import { vi } from 'vitest';
-import { SessionProvider } from 'next-auth/react';
+import { SessionProvider, getSession } from 'next-auth/react';
+
+vi.mock('next-auth/react', async () => {
+  const actual = await vi.importActual<typeof import('next-auth/react')>('next-auth/react');
+  return {
+    ...actual,
+    getSession: vi.fn(),
+  };
+});
 
 describe('UpsertResourceDrawer', () => {
   const mockOnClose = vi.fn();
@@ -17,6 +25,11 @@ describe('UpsertResourceDrawer', () => {
 
   beforeEach(() => {
     vi.stubGlobal('fetch', vi.fn());
+    vi.mocked(getSession).mockResolvedValue({
+      accessToken: 'test-token',
+      user: { email: 'test@example.com' },
+      expires: '...',
+    } as never);
   });
 
   it('calls onUpsert with correct parameters when Create is clicked', async () => {
@@ -42,6 +55,15 @@ describe('UpsertResourceDrawer', () => {
     await waitFor(() => {
         expect(mockOnUpsert).toHaveBeenCalledWith(expect.objectContaining({type: 'Note', title: 'Test Title', content: 'Test Content'}));
     });
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringContaining('/resources'),
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({
+          Authorization: 'Bearer test-token',
+        }),
+      })
+    );
   });
 
   it('calls onUpsert with correct parameters when Update is clicked in edit mode', async () => {

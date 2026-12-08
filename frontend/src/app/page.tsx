@@ -11,6 +11,7 @@ import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { authFetch } from '@/lib/api';
 
 interface Note {
   _id: string;
@@ -30,9 +31,8 @@ export default function Home() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const fetchNotes = useCallback(async () => {
-    if (!session?.user?.email) return;
     try {
-      const response = await fetch(`http://localhost:8000/notes?email=${encodeURIComponent(session.user.email)}`);
+      const response = await authFetch(`http://localhost:8000/notes`);
       if (response.ok) {
         const data = await response.json();
         setNotes(data);
@@ -40,19 +40,17 @@ export default function Home() {
     } catch (error) {
       console.error('Failed to fetch notes:', error);
     }
-  }, [session?.user?.email]);
+  }, []);
 
   useEffect(() => {
     fetchNotes();
   }, [fetchNotes]);
 
   const handleCreateNote = async (name: string) => {
-    if (!session?.user?.email) throw new Error('User not logged in');
-
-    const response = await fetch('http://localhost:8000/notes', {
+    const response = await authFetch('http://localhost:8000/notes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: session.user.email, name }),
+      body: JSON.stringify({ name }),
     });
     if (!response.ok) {
         throw new Error('Failed to create note');
@@ -62,7 +60,7 @@ export default function Home() {
 
   const handleUpdateNote = async (name: string) => {
     if (!activeNote) return;
-    const response = await fetch(`http://localhost:8000/notes/${activeNote._id}`, {
+    const response = await authFetch(`http://localhost:8000/notes/${activeNote._id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name }),
@@ -74,7 +72,7 @@ export default function Home() {
 
   const handleDeleteNote = async () => {
     if (!activeNote) return;
-    const response = await fetch(`http://localhost:8000/notes/${activeNote._id}`, {
+    const response = await authFetch(`http://localhost:8000/notes/${activeNote._id}`, {
       method: 'DELETE',
     });
     if (!response.ok) throw new Error('Failed to delete note');

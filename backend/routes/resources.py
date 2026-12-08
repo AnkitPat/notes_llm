@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends
 from utils.db import db
-from utils.backblaze_b2 import BackblazeB2Helper
+from utils.backblaze_b2 import BackblazeB2Helper, b2_file_name_from_stored_content
 from bson import ObjectId
 from bson.errors import InvalidId
 from pydantic import BaseModel
@@ -57,13 +57,8 @@ async def get_resource_signed_url(resource_id: str, email: str = Depends(get_cur
 @router.post("/resources")
 async def create_resource(res: ResourceCreate, email: str = Depends(get_current_user)):
     content = res.content
-    if res.type == 'PDF' and content:
-        if content.startswith('http'):
-            parts = content.split('/file/')
-            if len(parts) > 1:
-                bucket_path = parts[1].split('/', 1)
-                if len(bucket_path) > 1:
-                    content = bucket_path[1]
+    if res.type in ("PDF", "Document") and content:
+        content = b2_file_name_from_stored_content(content)
     
     new_res = {
         "noteId": ObjectId(res.noteId),

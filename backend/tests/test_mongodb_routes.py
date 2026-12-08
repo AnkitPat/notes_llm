@@ -114,6 +114,17 @@ def test_create_resource():
     assert response.status_code == 200
     assert response.json()["id"] == VALID_RES_ID
 
+def test_create_document_resource_stores_b2_object_key(mock_db):
+    response = client.post("/resources", json={
+        "noteId": VALID_ID,
+        "type": "Document",
+        "name": "Devkibai.pdf",
+        "content": "https://f003.backblazeb2.com/file/notes-llm/ms.aaabb@gmail.com/Devkibai.pdf",
+    })
+    assert response.status_code == 200
+    stored = mock_db.resources.insert_one.call_args[0][0]
+    assert stored["content"] == "ms.aaabb@gmail.com/Devkibai.pdf"
+
 def test_update_resource():
     response = client.patch(f"/resources/{VALID_RES_ID}", json={"name": "New Name"})
     assert response.status_code == 200

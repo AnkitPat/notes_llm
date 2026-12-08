@@ -9,7 +9,7 @@ import { DeleteResourceConfirmationDialog } from '@/components/DeleteResourceCon
 import { Resource, ChatMessage, ResourceType } from '@/types/dashboard';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { signOut } from 'next-auth/react';
-import { uploadDocument } from '@/lib/api';
+import { authFetch, uploadDocument } from '@/lib/api';
 import { API_BASE_URL } from '@/lib/config';
 
 interface NoteDetailPageProps {
@@ -35,7 +35,7 @@ const NoteDetailPage: React.FC<NoteDetailPageProps> = ({ params }) => {
 
   const fetchResources = async () => {
     try {
-      const response = await fetch(`${API_BASE_URL}/notes/${note_id}/resources`);
+      const response = await authFetch(`${API_BASE_URL}/notes/${note_id}/resources`);
       if (response.ok) {
         const data = await response.json();
         const mapped = data.map((r: any) => ({
@@ -54,7 +54,7 @@ const NoteDetailPage: React.FC<NoteDetailPageProps> = ({ params }) => {
   useEffect(() => {
     async function fetchNote() {
       try {
-        const response = await fetch(`${API_BASE_URL}/notes/${note_id}`);
+        const response = await authFetch(`${API_BASE_URL}/notes/${note_id}`);
         if (response.ok) {
           const data = await response.json();
           setNoteName(data.name);
@@ -98,7 +98,7 @@ const NoteDetailPage: React.FC<NoteDetailPageProps> = ({ params }) => {
 
   const handleDeleteResource = async (id: string) => {
     try {
-      const response = await fetch(`${API_BASE_URL}/resources/${id}`, {
+      const response = await authFetch(`${API_BASE_URL}/resources/${id}`, {
         method: 'DELETE',
       });
       if (response.ok) {

@@ -1,5 +1,21 @@
 import os
+from urllib.parse import quote, unquote
 from b2sdk.v2 import B2Api, InMemoryAccountInfo
+
+
+def b2_file_name_from_stored_content(content: str) -> str:
+    """Turn a stored B2 friendly URL into the object key, or return the key as-is."""
+    if not content:
+        return content
+    if not content.startswith("http"):
+        return content
+    _, _, after_file = content.partition("/file/")
+    if not after_file:
+        return content
+    _bucket, _, object_key = after_file.partition("/")
+    object_key = object_key.split("?", 1)[0]
+    return unquote(object_key) if object_key else content
+
 
 class BackblazeB2Helper:
     def __init__(self):
@@ -21,19 +37,14 @@ class BackblazeB2Helper:
         return f"{email}/"
 
     def get_presigned_url(self, file_path: str, duration_seconds: int = 3600) -> str:
-        # Generate a download URL with authorization token for the specific file
-        
-        file_name = file_path # Assuming file_path is the full path in the bucket
-        print(file_name)
-        # Correctly call get_download_authorization on the bucket object
+        file_name = b2_file_name_from_stored_content(file_path)
         download_auth_token = self.bucket.get_download_authorization(
             file_name_prefix=file_name,
             valid_duration_in_seconds=duration_seconds
         )
-        
-        # Construct the download URL using the B2 API's base download URL
         base_url = self.b2_api.account_info.get_download_url()
-        return f"{base_url}/file/{self.bucket_name}/{file_name}?Authorization={download_auth_token}"
+        encoded_name = quote(file_name, safe="/")
+        return f"{base_url}/file/{self.bucket_name}/{encoded_name}?Authorization={download_auth_token}"
 
     def upload_file(self, filename: str, content: bytes, mimetype: str, folder_id: str):
         # folder_id acts as file path prefix in B2
@@ -48,7 +59,10 @@ class BackblazeB2Helper:
         
         # B2 doesn't return webViewLink directly like Drive.
         # Constructing a simulated response for compatibility.
+        download_url = self.b2_api.account_info.get_download_url()
+        encoded_path = quote(file_path, safe="/")
         return {
             "id": file_version.id_,
-            "webViewLink": f"https://f003.backblazeb2.com/file/{self.bucket_name}/{file_path}"
+            "filePath": file_path,
+            "webViewLink": f"{download_url}/file/{self.bucket_name}/{encoded_path}",
         }

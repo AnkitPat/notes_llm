@@ -5,14 +5,14 @@ import { useRouter } from 'next/navigation';
 import { signIn, useSession } from 'next-auth/react';
 
 export default function LoginPage() {
-  const { data: session } = useSession();
+  const { status } = useSession();
   const router = useRouter();
 
   useEffect(() => {
-    if (session) {
-      router.push('/');
+    if (status === 'authenticated') {
+      router.replace('/');
     }
-  }, [session, router]);
+  }, [status, router]);
 
   const handleLogin = () => {
     signIn('google');

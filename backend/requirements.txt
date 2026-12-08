@@ -8,3 +8,4 @@ b2sdk
 python-dotenv
 motor
 pyjwt
+google-auth
