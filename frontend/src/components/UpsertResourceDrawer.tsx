@@ -42,13 +42,26 @@ export const UpsertResourceDrawer: React.FC<Props> = ({ open, onClose, onUpsert,
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!open) return;
+
+    setProcessedResource(null);
+    setUploadStatus('idle');
+    setUploadedFileLink(null);
+    setUploadedFileName(null);
+    setLoading(false);
+
     if (mode === 'edit' && initialData) {
       setTitle(initialData.title);
       setType(initialData.type);
       setContent(initialData.content);
       setLink(initialData.link || '');
+    } else if (mode === 'create') {
+      setTitle('');
+      setType('Note');
+      setContent('');
+      setLink('');
     }
-  }, [mode, initialData]);
+  }, [open, mode, initialData]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
