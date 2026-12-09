@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -5,13 +7,8 @@ import Paper from '@mui/material/Paper';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import { Resource } from '../types/dashboard';
-import { Document, Page, pdfjs } from 'react-pdf';
-import 'react-pdf/dist/Page/AnnotationLayer.css';
-import 'react-pdf/dist/Page/TextLayer.css';
 import { API_BASE_URL } from '@/lib/config';
-
-// Set up worker
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.js`;
+import { useSession } from 'next-auth/react';
 
 interface ResourceContentDisplayProps {
   selectedResource: Resource | null;
@@ -21,12 +18,16 @@ interface ResourceContentDisplayProps {
 const ResourceContentDisplay: React.FC<ResourceContentDisplayProps> = ({ selectedResource, onRemoveResource }) => {
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const { data: session } = useSession();
 
   useEffect(() => {
-    console.log(selectedResource, 'sel res')
-    if (selectedResource?.type === 'Document') {
+    if (selectedResource?.type === 'Document' && session) {
       setLoading(true);
-      fetch(`${API_BASE_URL}/resources/${selectedResource.id}/signed-url`)
+      fetch(`${API_BASE_URL}/resources/${selectedResource.id}/signed-url`, {
+        headers: {
+          'Authorization': `Bearer ${(session as any).accessToken}`
+        }
+      })
         .then(res => res.json())
         .then(data => {
           setSignedUrl(data.url);
@@ -39,7 +40,7 @@ const ResourceContentDisplay: React.FC<ResourceContentDisplayProps> = ({ selecte
     } else {
       setSignedUrl(null);
     }
-  }, [selectedResource]);
+  }, [selectedResource, session]);
 
   if (!selectedResource) {
     return null;
@@ -81,13 +82,16 @@ const ResourceContentDisplay: React.FC<ResourceContentDisplayProps> = ({ selecte
         if (loading) return <CircularProgress />;
         if (!signedUrl) return <Typography>Error loading PDF.</Typography>;
         return (
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
             <Typography variant="h5" component="h1" gutterBottom>
               {selectedResource.title}
             </Typography>
-            <Document file={signedUrl}>
-              <Page pageNumber={1} width={600} />
-            </Document>
+            <iframe
+              src={signedUrl}
+              title={selectedResource.title}
+              width="100%"
+              style={{ border: 'none', flexGrow: 1, minHeight: '70vh' }}
+            />
           </Box>
         );
       default:

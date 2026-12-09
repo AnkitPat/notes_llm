@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from main import app
 from unittest.mock import MagicMock, patch, AsyncMock
+from routes.auth_deps import get_current_user
 
 # Valid 24-character hex string for ObjectId
 VALID_ID = "507f1f77bcf86cd799439011"
@@ -29,6 +30,8 @@ def mock_db():
     mock_db.resources.insert_one = AsyncMock(return_value=MagicMock(inserted_id=VALID_RES_ID))
     mock_db.resources.update_one = AsyncMock(return_value=MagicMock())
     mock_db.resources.find = MagicMock()
+    mock_db.resources.find_one = AsyncMock() # Added this
+    mock_db.resources.delete_one = AsyncMock() # Added this
     
     # Mocking the cursor's to_list method
     mock_cursor = MagicMock()
@@ -40,7 +43,11 @@ def mock_db():
     with patch("routes.users.db", mock_db), \
          patch("routes.notes.db", mock_db), \
          patch("routes.resources.db", mock_db):
+        
+        # Override authentication
+        app.dependency_overrides[get_current_user] = lambda: "test@example.com"
         yield mock_db
+        app.dependency_overrides.clear()
 
 client = TestClient(app)
 
@@ -56,12 +63,12 @@ def test_verify_user():
 
 def test_create_and_get_note():
     # Create note
-    response = client.post("/notes", json={"email": "test@example.com", "name": "Test Note"})
+    response = client.post("/notes", json={"name": "Test Note"})
     assert response.status_code == 200
     assert response.json()["id"] == VALID_ID
     
     # Get notes
-    response = client.get("/notes?email=test@example.com")
+    response = client.get("/notes")
     assert response.status_code == 200
     assert response.json() == []
 
@@ -106,6 +113,17 @@ def test_create_resource():
     })
     assert response.status_code == 200
     assert response.json()["id"] == VALID_RES_ID
+
+def test_create_document_resource_stores_b2_object_key(mock_db):
+    response = client.post("/resources", json={
+        "noteId": VALID_ID,
+        "type": "Document",
+        "name": "Devkibai.pdf",
+        "content": "https://f003.backblazeb2.com/file/notes-llm/ms.aaabb@gmail.com/Devkibai.pdf",
+    })
+    assert response.status_code == 200
+    stored = mock_db.resources.insert_one.call_args[0][0]
+    assert stored["content"] == "ms.aaabb@gmail.com/Devkibai.pdf"
 
 def test_update_resource():
     response = client.patch(f"/resources/{VALID_RES_ID}", json={"name": "New Name"})

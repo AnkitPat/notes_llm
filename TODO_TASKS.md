@@ -1,2 +1,7 @@
-- [x] Task 1: Update UI to enable action menu for Link resources
-- [x] Task 2: Verify Implementation
+- [ ] Task 1: Create authFetch utility
+- [ ] Task 2: Refactor frontend/src/app/notes/[note_id]/page.tsx
+- [ ] Task 3: Refactor frontend/src/app/page.tsx
+- [ ] Task 4: Refactor frontend/src/app/waiting-verification/page.tsx
+- [ ] Task 5: Refactor frontend/src/components/ProtectedRoute.tsx
+- [ ] Task 6: Refactor frontend/src/components/UpsertResourceDrawer.tsx
+- [ ] Task 7: Run tests and verify

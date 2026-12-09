@@ -10,7 +10,7 @@ import { useSession } from 'next-auth/react';
 import { ResourceType } from '../types/dashboard';
 import { ResourcePreview } from './ResourcePreview';
 import { API_BASE_URL } from '../lib/config';
-import { uploadDocument } from '../lib/api';
+import { authFetch, uploadDocument } from '../lib/api';
 
 interface ResourceData {
   id: string;
@@ -57,7 +57,7 @@ export const UpsertResourceDrawer: React.FC<Props> = ({ open, onClose, onUpsert,
     setUploadStatus('uploading');
     try {
       const result = await uploadDocument(file, session.user.email);
-      setUploadedFileLink(result.webViewLink);
+      setUploadedFileLink(result.filePath || result.webViewLink);
       setUploadedFileName(file.name);
       setUploadStatus('success');
     } catch (err) {
@@ -73,15 +73,15 @@ export const UpsertResourceDrawer: React.FC<Props> = ({ open, onClose, onUpsert,
         : `${API_BASE_URL}/resources/${initialData?.id}`;
       const method = mode === 'create' ? 'POST' : 'PATCH';
 
-      const response = await fetch(url, {
+      const response = await authFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          noteId, 
-          type, 
-          name: title, 
+        body: JSON.stringify({
+          noteId,
+          type,
+          name: title,
           content: type === 'Note' ? content : (type === 'Document' ? uploadedFileLink : undefined),
-          link: type === 'Link' ? link : undefined 
+          link: type === 'Link' ? link : undefined
         }),
       });
 

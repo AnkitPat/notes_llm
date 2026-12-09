@@ -1,10 +1,11 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from utils.db import db
-from utils.backblaze_b2 import BackblazeB2Helper
+from utils.backblaze_b2 import BackblazeB2Helper, b2_file_name_from_stored_content
 from bson import ObjectId
 from bson.errors import InvalidId
 from pydantic import BaseModel
 from typing import Optional
+from routes.auth_deps import get_current_user
 
 router = APIRouter()
 b2_helper = BackblazeB2Helper()
@@ -23,8 +24,12 @@ class ResourceUpdate(BaseModel):
     embedded: Optional[bool] = None
 
 @router.get("/notes/{note_id}/resources")
-async def get_resources(note_id: str):
-    cursor = db.resources.find({"noteId": ObjectId(note_id)})
+async def get_resources(note_id: str, email: str = Depends(get_current_user)):
+    # Filter resources by noteId AND the user's email
+    cursor = db.resources.find({
+        "noteId": ObjectId(note_id),
+        "email": email
+    })
     resources = await cursor.to_list(length=100)
     for r in resources: 
         r["_id"] = str(r["_id"])
@@ -32,13 +37,13 @@ async def get_resources(note_id: str):
     return resources
 
 @router.get("/resources/{resource_id}/signed-url")
-async def get_resource_signed_url(resource_id: str):
+async def get_resource_signed_url(resource_id: str, email: str = Depends(get_current_user)):
     try:
         oid = ObjectId(resource_id)
     except InvalidId:
         raise HTTPException(status_code=400, detail="Invalid resource ID format")
         
-    resource = await db.resources.find_one({"_id": oid})
+    resource = await db.resources.find_one({"_id": oid, "email": email})
     if not resource:
         raise HTTPException(status_code=404, detail="Resource not found")
     
@@ -50,21 +55,10 @@ async def get_resource_signed_url(resource_id: str):
     return {"url": signed_url}
 
 @router.post("/resources")
-async def create_resource(res: ResourceCreate):
+async def create_resource(res: ResourceCreate, email: str = Depends(get_current_user)):
     content = res.content
-    if res.type == 'PDF' and content:
-        # If the content is an absolute URL, extract the B2 path.
-        # Example: https://f003.backblazeb2.com/file/bucket-name/user@email.com/filename.pdf
-        # B2 paths usually look like: user@email.com/filename.pdf
-        if content.startswith('http'):
-            # Simple extraction: find the last part after the bucket-name in the URL
-            # The pattern is usually .../file/<bucket-name>/<file-path>
-            parts = content.split('/file/')
-            if len(parts) > 1:
-                # part[0] is base, part[1] is bucket/path
-                bucket_path = parts[1].split('/', 1) # split at first slash after bucket
-                if len(bucket_path) > 1:
-                    content = bucket_path[1]
+    if res.type in ("PDF", "Document") and content:
+        content = b2_file_name_from_stored_content(content)
     
     new_res = {
         "noteId": ObjectId(res.noteId),
@@ -72,27 +66,28 @@ async def create_resource(res: ResourceCreate):
         "name": res.name,
         "link": res.link,
         "content": content,
-        "embedded": False
+        "embedded": False,
+        "email": email  # Add user email here
     }
     result = await db.resources.insert_one(new_res)
     return {"id": str(result.inserted_id)}
 
 @router.patch("/resources/{resource_id}")
-async def update_resource(resource_id: str, res: ResourceUpdate):
-    update_data = {k: v for k, v in res.dict().items() if v is not None}
+async def update_resource(resource_id: str, res: ResourceUpdate, email: str = Depends(get_current_user)):
+    update_data = {k: v for k, v in res.model_dump().items() if v is not None}
     await db.resources.update_one(
-        {"_id": ObjectId(resource_id)},
+        {"_id": ObjectId(resource_id), "email": email},
         {"$set": update_data}
     )
     return {"message": "Resource updated"}
 
 @router.delete("/resources/{resource_id}", status_code=204)
-async def delete_resource(resource_id: str):
+async def delete_resource(resource_id: str, email: str = Depends(get_current_user)):
     try:
         oid = ObjectId(resource_id)
     except InvalidId:
         raise HTTPException(status_code=400, detail="Invalid resource ID format")
-    result = await db.resources.delete_one({"_id": oid})
+    result = await db.resources.delete_one({"_id": oid, "email": email})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Resource not found")
     return None

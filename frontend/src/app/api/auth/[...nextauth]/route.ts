@@ -6,6 +6,7 @@ import { getAdminApprovalEmail } from '../../../../lib/email-templates';
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 const handler = NextAuth({
+  secret: process.env.NEXTAUTH_SECRET,
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID || "",
@@ -13,6 +14,16 @@ const handler = NextAuth({
     }),
   ],
   callbacks: {
+    async jwt({ token, account }) {
+      if (account) {
+        (token as any).accessToken = account.id_token;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      (session as any).accessToken = (token as any).accessToken;
+      return session;
+    },
     async signIn({ user, account, profile }) {
       console.log("Sign in attempt for:", user.email);
       return true; // Return true to allow sign in

@@ -66,6 +66,7 @@ async def upload_file(email: str, file: UploadFile = File(...)):
         return {
             "id": result.get("id"),
             "title": file.filename,
+            "filePath": result.get("filePath"),
             "webViewLink": result.get("webViewLink")
         }
     except Exception as e:

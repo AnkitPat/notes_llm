@@ -18,7 +18,7 @@ describe('ProtectedRoute', () => {
   const mockPush = vi.fn();
 
   beforeEach(() => {
-    (useRouter as Mock).mockReturnValue({ push: mockPush });
+    (useRouter as Mock).mockReturnValue({ push: mockPush, replace: mockPush });
     vi.clearAllMocks();
   });
 
