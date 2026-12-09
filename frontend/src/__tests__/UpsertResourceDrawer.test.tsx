@@ -66,6 +66,45 @@ describe('UpsertResourceDrawer', () => {
     );
   });
 
+  it('shows create form again when reopened after a successful create', async () => {
+    (global.fetch as any).mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ id: 'new-id' }),
+    });
+
+  const drawerProps = {
+    onClose: mockOnClose,
+    onUpsert: mockOnUpsert,
+    noteId: 'test-note-id',
+    mode: 'create' as const,
+  };
+
+    const { rerender } = renderWithSession(<UpsertResourceDrawer open={true} {...drawerProps} />);
+
+    fireEvent.change(screen.getByLabelText(/Title/i), { target: { value: 'test2' } });
+    fireEvent.change(screen.getByLabelText(/Content/i), { target: { value: 'asdjksjdksd' } });
+    fireEvent.click(screen.getByText(/^Create$/i));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Created Resource/i)).toBeInTheDocument();
+    });
+
+    rerender(
+      <SessionProvider session={{ user: { email: 'test@example.com' }, expires: '...' } as any}>
+        <UpsertResourceDrawer open={false} {...drawerProps} />
+      </SessionProvider>
+    );
+    rerender(
+      <SessionProvider session={{ user: { email: 'test@example.com' }, expires: '...' } as any}>
+        <UpsertResourceDrawer open={true} {...drawerProps} />
+      </SessionProvider>
+    );
+
+    expect(screen.getByText(/Add New Resource/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Created Resource/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Title/i)).toHaveValue('');
+  });
+
   it('calls onUpsert with correct parameters when Update is clicked in edit mode', async () => {
     (global.fetch as any).mockResolvedValueOnce({
       ok: true,

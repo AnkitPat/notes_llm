@@ -155,7 +155,11 @@ const NoteDetailPage: React.FC<NoteDetailPageProps> = ({ params }) => {
 
           <div className="flex flex-1 min-h-0 gap-6 overflow-hidden">
             {/* Left Content */}
-            <div className="flex-1 min-h-0 bg-white rounded-lg shadow flex flex-col">
+            <div
+              className={`min-h-0 bg-white rounded-lg shadow flex flex-col transition-[flex] duration-200 ${
+                isChatExpanded ? 'flex-[1]' : 'flex-[2]'
+              }`}
+            >
               {selectedResource ? (
                 <ResourceContentDisplay
                   selectedResource={selectedResource}
@@ -172,7 +176,11 @@ const NoteDetailPage: React.FC<NoteDetailPageProps> = ({ params }) => {
             </div>
 
             {/* Right Chat */}
-            <div className="flex-1 bg-white rounded-lg shadow flex flex-col overflow-hidden">
+            <div
+              className={`min-h-0 bg-white rounded-lg shadow flex flex-col overflow-hidden transition-[flex] duration-200 ${
+                isChatExpanded ? 'flex-[3]' : 'flex-1'
+              }`}
+            >
               <ChatQnASection
                 chatHistory={messages}
                 onSendMessage={handleSendMessage}
