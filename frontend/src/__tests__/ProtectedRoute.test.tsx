@@ -31,6 +31,7 @@ describe('ProtectedRoute', () => {
   it('redirects to waiting-verification if unverified', async () => {
     (useSession as Mock).mockReturnValue({ data: { user: { email: 'user@test.com' } }, status: 'authenticated' });
     (global.fetch as Mock).mockResolvedValue({
+      ok: true,
       json: vi.fn().mockResolvedValue({ verified: false }),
     });
 
@@ -41,6 +42,7 @@ describe('ProtectedRoute', () => {
   it('renders children if verified', async () => {
     (useSession as Mock).mockReturnValue({ data: { user: { email: 'user@test.com' } }, status: 'authenticated' });
     (global.fetch as Mock).mockResolvedValue({
+      ok: true,
       json: vi.fn().mockResolvedValue({ verified: true }),
     });
 

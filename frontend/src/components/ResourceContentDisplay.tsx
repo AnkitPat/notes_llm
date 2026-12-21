@@ -7,7 +7,7 @@ import Paper from '@mui/material/Paper';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 import { Resource } from '../types/dashboard';
-import { API_BASE_URL } from '@/lib/config';
+import { getSignedUrl } from '@/lib/api';
 import { useSession } from 'next-auth/react';
 
 interface ResourceContentDisplayProps {
@@ -23,12 +23,7 @@ const ResourceContentDisplay: React.FC<ResourceContentDisplayProps> = ({ selecte
   useEffect(() => {
     if (selectedResource?.type === 'Document' && session) {
       setLoading(true);
-      fetch(`${API_BASE_URL}/resources/${selectedResource.id}/signed-url`, {
-        headers: {
-          'Authorization': `Bearer ${(session as any).accessToken}`
-        }
-      })
-        .then(res => res.json())
+      getSignedUrl(selectedResource.id)
         .then(data => {
           setSignedUrl(data.url);
           setLoading(false);

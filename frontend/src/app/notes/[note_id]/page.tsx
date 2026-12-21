@@ -1,16 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
 import ResourceNavigation from '@/components/ResourceNavigation';
 import ResourceContentDisplay from '@/components/ResourceContentDisplay';
 import ChatQnASection from '@/components/ChatQnASection';
 import { DeleteResourceConfirmationDialog } from '@/components/DeleteResourceConfirmationDialog';
 import { Resource, ChatMessage, ResourceType } from '@/types/dashboard';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
-import { signOut } from 'next-auth/react';
-import { authFetch, uploadDocument } from '@/lib/api';
-import { API_BASE_URL } from '@/lib/config';
+import { deleteResource, getNote, listResources } from '@/lib/api';
 
 interface NoteDetailPageProps {
   params: Promise<{
@@ -35,17 +32,7 @@ const NoteDetailPage: React.FC<NoteDetailPageProps> = ({ params }) => {
 
   const fetchResources = async () => {
     try {
-      const response = await authFetch(`${API_BASE_URL}/notes/${note_id}/resources`);
-      if (response.ok) {
-        const data = await response.json();
-        const mapped = data.map((r: any) => ({
-          id: r._id,
-          type: r.type,
-          title: r.name,
-          content: r.type === 'Link' ? r.link : r.content || ''
-        }));
-        setResources(mapped);
-      }
+      setResources(await listResources(note_id));
     } catch (error) {
       console.error('Error fetching resources:', error);
     }
@@ -54,14 +41,9 @@ const NoteDetailPage: React.FC<NoteDetailPageProps> = ({ params }) => {
   useEffect(() => {
     async function fetchNote() {
       try {
-        const response = await authFetch(`${API_BASE_URL}/notes/${note_id}`);
-        if (response.ok) {
-          const data = await response.json();
-          setNoteName(data.name);
-        } else {
-          setNoteName('Unknown Note');
-        }
-      } catch (error) {
+        const data = await getNote(note_id);
+        setNoteName(data.name);
+      } catch {
         setNoteName('Error loading note');
       }
     }
@@ -98,14 +80,10 @@ const NoteDetailPage: React.FC<NoteDetailPageProps> = ({ params }) => {
 
   const handleDeleteResource = async (id: string) => {
     try {
-      const response = await authFetch(`${API_BASE_URL}/resources/${id}`, {
-        method: 'DELETE',
-      });
-      if (response.ok) {
-        await fetchResources();
-        if (selectedResource?.id === id) {
-          handleRemoveResource();
-        }
+      await deleteResource(id);
+      await fetchResources();
+      if (selectedResource?.id === id) {
+        handleRemoveResource();
       }
     } catch (error) {
       console.error('Error deleting resource:', error);

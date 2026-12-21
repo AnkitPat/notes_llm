@@ -6,6 +6,7 @@ import { useSession } from 'next-auth/react';
 
 vi.mock('next-auth/react', () => ({
   useSession: vi.fn(),
+  getSession: vi.fn().mockResolvedValue({ accessToken: 'token' }),
 }));
 
 test('renders iframe for Link type resource', () => {
@@ -29,6 +30,7 @@ test('renders iframe for Document type resource using signed URL', async () => {
     status: 'authenticated',
   } as never);
   global.fetch = vi.fn().mockResolvedValue({
+    ok: true,
     json: vi.fn().mockResolvedValue({ url: 'https://cdn.example.com/file.pdf' }),
   });
 

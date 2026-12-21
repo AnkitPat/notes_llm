@@ -2,6 +2,7 @@
 
 import { signOut, useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { checkUserStatus } from '@/lib/api';
 
 export default function WaitingVerificationPage() {
   const { data: session } = useSession();
@@ -10,8 +11,7 @@ export default function WaitingVerificationPage() {
   const handleRefresh = async () => {
     if (session?.user?.email) {
       try {
-        const res = await fetch(`http://localhost:8000/check-status/${session.user.email}`);
-        const data = await res.json();
+        const data = await checkUserStatus(session.user.email);
         if (data.verified) {
           router.push('/');
         } else {
