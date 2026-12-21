@@ -44,11 +44,21 @@ def mock_storage():
         "filePath": "test@example.com/doc.pdf",
         "webViewLink": "https://b2.example/file/bucket/test@example.com/doc.pdf",
     }
+    storage.download_file.return_value = b"document text"
     return storage
 
 
 @pytest.fixture
-def client(mock_db, mock_storage):
+def mock_index_jobs(monkeypatch):
+    index = AsyncMock()
+    delete = AsyncMock()
+    monkeypatch.setattr("app.routers.resources.run_index_resource", index)
+    monkeypatch.setattr("app.routers.resources.run_delete_resource_vectors", delete)
+    return {"index": index, "delete": delete}
+
+
+@pytest.fixture
+def client(mock_db, mock_storage, mock_index_jobs):
     app.dependency_overrides[get_current_user] = lambda: "test@example.com"
     app.dependency_overrides[get_db] = lambda: mock_db
     app.dependency_overrides[get_storage] = lambda: mock_storage

@@ -8,6 +8,9 @@ export interface Resource {
   type: ResourceType;
   title: string;
   content: string;
+  embedded?: boolean;
+  embeddingStatus?: 'processing' | 'ready' | 'failed';
+  embeddingProgress?: number;
 }
 
 export interface ChatMessage {

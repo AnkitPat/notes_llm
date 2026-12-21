@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import os
 from urllib.parse import quote, unquote
 
@@ -46,6 +47,13 @@ class BackblazeB2Helper:
         base_url = self.b2_api.account_info.get_download_url()
         encoded_name = quote(file_name, safe="/")
         return f"{base_url}/file/{self.bucket_name}/{encoded_name}?Authorization={download_auth_token}"
+
+    def download_file(self, file_path: str) -> bytes:
+        file_name = b2_file_name_from_stored_content(file_path)
+        downloaded = self.bucket.download_file_by_name(file_name)
+        buffer = io.BytesIO()
+        downloaded.save(buffer)
+        return buffer.getvalue()
 
     def upload_file(self, filename: str, content: bytes, mimetype: str, folder_id: str) -> dict:
         file_path = f"{folder_id}{filename}"

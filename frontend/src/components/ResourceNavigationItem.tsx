@@ -52,7 +52,17 @@ export const ResourceNavigationItem: React.FC<Props> = ({ resource, selected, on
       }}
     >
       <ListItemIcon sx={{ color: 'white', minWidth: 40 }}>{getIcon(resource.type)}</ListItemIcon>
-      <ListItemText primary={resource.title} />
+      <ListItemText
+        primary={resource.title}
+        secondary={
+          resource.embeddingStatus === 'processing'
+            ? `Embedding ${resource.embeddingProgress ?? 0}%`
+            : resource.embeddingStatus === 'failed'
+              ? 'Embedding failed'
+              : undefined
+        }
+        slotProps={{ secondary: { sx: { color: 'grey.400' } } }}
+      />
       <IconButton size="small" onClick={handleMenuClick} sx={{ color: 'white' }}>
         <MoreVertIcon />
       </IconButton>

@@ -9,3 +9,8 @@ python-dotenv
 motor
 pyjwt
 google-auth
+pinecone
+google-genai
+pypdf
+python-docx
+beautifulsoup4

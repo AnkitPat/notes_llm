@@ -4,11 +4,24 @@ import { ResourceNavigationItem } from '../components/ResourceNavigationItem';
 import { vi } from 'vitest';
 
 describe('ResourceNavigationItem', () => {
-  const dummyResource = { id: 'doc-1', type: 'Document', title: 'Test Document', content: '...' };
+  const dummyResource = { id: 'doc-1', type: 'Document' as const, title: 'Test Document', content: '...' };
 
   it('renders the resource title', () => {
-    render(<ResourceNavigationItem resource={dummyResource} selected={false} onClick={() => {}} />);
+    render(<ResourceNavigationItem resource={dummyResource} selected={false} onClick={() => {}} onEdit={() => {}} onDelete={() => {}} />);
     expect(screen.getByText('Test Document')).toBeInTheDocument();
+  });
+
+  it('shows embedding percentage under the resource name', () => {
+    render(
+      <ResourceNavigationItem
+        resource={{ ...dummyResource, embeddingStatus: 'processing', embeddingProgress: 42 }}
+        selected={false}
+        onClick={() => {}}
+        onEdit={() => {}}
+        onDelete={() => {}}
+      />
+    );
+    expect(screen.getByText('Embedding 42%')).toBeInTheDocument();
   });
 
   it('calls onClick when clicked', () => {

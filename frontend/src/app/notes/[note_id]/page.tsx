@@ -51,6 +51,15 @@ const NoteDetailPage: React.FC<NoteDetailPageProps> = ({ params }) => {
     fetchResources();
   }, [note_id]);
 
+  useEffect(() => {
+    const isEmbedding = resources.some((resource) => resource.embeddingStatus === 'processing');
+    if (!isEmbedding) return;
+    const timer = window.setInterval(() => {
+      fetchResources();
+    }, 1500);
+    return () => window.clearInterval(timer);
+  }, [resources, note_id]);
+
   const handleSelectResource = (resource: Resource) => {
     setSelectedResource(resource);
     setIsChatExpanded(false);
