@@ -37,12 +37,18 @@ export function mapResource(raw: {
   title?: string;
   content?: string;
   link?: string;
+  embedded?: boolean;
+  embeddingStatus?: Resource['embeddingStatus'];
+  embeddingProgress?: number;
 }): Resource {
   return {
     id: String(raw.id || raw._id),
     type: raw.type as Resource['type'],
     title: raw.title || raw.name || '',
     content: raw.type === 'Link' ? raw.link || raw.content || '' : raw.content || '',
+    embedded: raw.embedded,
+    embeddingStatus: raw.embeddingStatus,
+    embeddingProgress: raw.embeddingProgress,
   };
 }
 

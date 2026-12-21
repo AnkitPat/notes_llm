@@ -108,3 +108,29 @@
 - Existing resources without an email field are handled gracefully.
 - All requests require a valid JWT token in the Authorization header.
 
+## US11: Index Resource Embeddings for Chat Retrieval
+**Status:** Done
+**Description:** As a user, I want every new or updated resource to be embedded into the vector database, so that later chatbot queries can retrieve my content by user, note, and resource.
+
+**Acceptance Criteria:**
+- Creating a Note, Document, or Link resource schedules embedding into Pinecone.
+- Updating a resource replaces that resource's existing vectors.
+- Deleting a resource removes that resource's vectors.
+- Vectors are stored in a per-user Pinecone namespace derived from the authenticated email.
+- Each chunk stores metadata for `user_id`, `note_id`, and `resource_id`.
+- Successful indexing sets the resource `embedded` flag to true.
+- Indexing failures leave `embedded` false and do not fail the create/update request.
+- Chat answering is out of scope for this story.
+
+## US12: Resource Chat RAG
+**Status:** Not Started
+**Description:** As a user, I want to ask questions about the selected resource and get answers grounded in its embedded content, so that I can query that resource without leaving the note page.
+
+**Acceptance Criteria:**
+- Selecting a resource enables Resource Chat only when that resource is embedded.
+- `POST /query` retrieves Pinecone chunks for the authenticated user, note, and resource, then answers with Gemini through LangChain RAG.
+- The response includes `answer` and `sources`.
+- Follow-up questions use the current session history; switching resources clears the chat.
+- General Chat remains inactive.
+- Unembedded resources cannot be queried.
+

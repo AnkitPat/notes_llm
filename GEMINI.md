@@ -7,7 +7,7 @@ This file contains project-wide instructions, conventions, and workflows that mu
 - **Collaboration:** Before starting any User Story, discuss the "Plan of Action" and get user confirmation.
 - **Design First:** For every User Story, you **MUST** create a design spec (`docs/superpowers/specs/`) and an implementation plan (`docs/superpowers/plans/`) before writing any implementation code.
 - **Tech Stack:**
-    - **Backend:** Python (FastAPI, LangChain, ChromaDB).
+    - **Backend:** Python (FastAPI, LangChain, Pinecone).
     - **Frontend:** Next.js.
 - **Documentation:** Refer to the `documentations/` directory for PRD and User Stories.
 
@@ -16,7 +16,7 @@ This file contains project-wide instructions, conventions, and workflows that mu
 - **RAG Configuration:**
     - **Chunk Size:** 300–800 tokens.
     - **Metadata:** Define metadata requirements per document type as needed for filtered retrieval.
-    - **Vector DB:** ChromaDB persisted in `backend/chroma_db`.
+    - **Vector DB:** Pinecone, one namespace per user.
 - **API Standards:**
     - Use FastAPI for backend endpoints.
     - `POST /query` body: `{"question": "...", "documentId": "..."}`.
