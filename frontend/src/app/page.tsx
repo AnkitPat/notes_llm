@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { useSession } from 'next-auth/react';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { CreateNoteModal } from '@/components/CreateNoteModal';
 import { EditNoteModal } from '@/components/EditNoteModal';
@@ -11,7 +10,7 @@ import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { authFetch } from '@/lib/api';
+import { createNote, deleteNote, listNotes, updateNote } from '@/lib/api';
 
 interface Note {
   _id: string;
@@ -20,7 +19,6 @@ interface Note {
 }
 
 export default function Home() {
-  const { data: session } = useSession();
   const [notes, setNotes] = useState<Note[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   
@@ -32,11 +30,7 @@ export default function Home() {
 
   const fetchNotes = useCallback(async () => {
     try {
-      const response = await authFetch(`http://localhost:8000/notes`);
-      if (response.ok) {
-        const data = await response.json();
-        setNotes(data);
-      }
+      setNotes(await listNotes());
     } catch (error) {
       console.error('Failed to fetch notes:', error);
     }
@@ -47,35 +41,20 @@ export default function Home() {
   }, [fetchNotes]);
 
   const handleCreateNote = async (name: string) => {
-    const response = await authFetch('http://localhost:8000/notes', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name }),
-    });
-    if (!response.ok) {
-        throw new Error('Failed to create note');
-    }
+    await createNote(name);
     await fetchNotes();
   };
 
   const handleUpdateNote = async (name: string) => {
     if (!activeNote) return;
-    const response = await authFetch(`http://localhost:8000/notes/${activeNote._id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name }),
-    });
-    if (!response.ok) throw new Error('Failed to update note');
+    await updateNote(activeNote._id, name);
     await fetchNotes();
     setIsEditModalOpen(false);
   };
 
   const handleDeleteNote = async () => {
     if (!activeNote) return;
-    const response = await authFetch(`http://localhost:8000/notes/${activeNote._id}`, {
-      method: 'DELETE',
-    });
-    if (!response.ok) throw new Error('Failed to delete note');
+    await deleteNote(activeNote._id);
     await fetchNotes();
     setIsDeleteModalOpen(false);
   };

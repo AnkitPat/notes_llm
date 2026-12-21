@@ -1,4 +1,4 @@
-from utils.backblaze_b2 import b2_file_name_from_stored_content
+from app.storage.b2 import b2_file_name_from_stored_content
 
 
 def test_extracts_key_from_friendly_download_url():

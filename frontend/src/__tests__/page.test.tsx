@@ -21,9 +21,15 @@ describe('Home Page', () => {
     };
 
     // Need to mock the fetch call in ProtectedRoute
-    global.fetch = vi.fn().mockResolvedValue({
-      json: vi.fn().mockResolvedValue({ verified: true }),
-    });
+    global.fetch = vi.fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ verified: true }),
+      })
+      .mockResolvedValue({
+        ok: true,
+        json: async () => [],
+      });
 
     render(
       <SessionProvider session={mockSession as any}>

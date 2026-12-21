@@ -69,7 +69,7 @@ export const UpsertResourceDrawer: React.FC<Props> = ({ open, onClose, onUpsert,
 
     setUploadStatus('uploading');
     try {
-      const result = await uploadDocument(file, session.user.email);
+      const result = await uploadDocument(file);
       setUploadedFileLink(result.filePath || result.webViewLink);
       setUploadedFileName(file.name);
       setUploadStatus('success');

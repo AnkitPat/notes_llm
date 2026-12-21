@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
+import { checkUserStatus } from '@/lib/api';
 
 export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { data: session, status } = useSession();
@@ -21,8 +22,7 @@ export const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (session?.user?.email) {
-      fetch(`http://localhost:8000/check-status/${session.user.email}`)
-        .then(res => res.json())
+      checkUserStatus(session.user.email)
         .then(data => {
           setIsVerified(data.verified);
           if (!data.verified) {
